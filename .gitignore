@@ -1,0 +1,23 @@
+# Дистрибутивы 1С и PostgreSQL (большие файлы)
+distrib/1s_install/
+distrib/postgres/
+
+# Docker volumes
+postgres_data/
+onec_data/
+
+# Логи
+logs/*.log
+
+# Временные файлы
+*.tmp
+*.bak
+*~
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

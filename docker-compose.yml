@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
+    container_name: onec-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/pgpro/data
+    ports:
+      - "5432:5432"
+    networks:
+      - onec-network
+    restart: unless-stopped
+
+  onec-server:
+    build: .
+    container_name: onec-server
+    depends_on:
+      - postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_HOST: postgres
+      HASP_REALTIME_SERVER: 172.18.0.1
+    volumes:
+      - onec_data:/opt/1cv8
+      - ./logs:/var/log/1c
+    ports:
+      - "80:80"
+      - "443:443"
+      - "1540-1541:1540-1541"
+      - "1560-1591:1560-1591"
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+    privileged: true
+    networks:
+      - onec-network
+    restart: unless-stopped
+    mem_limit: 4g
+    shm_size: 2g
+
+volumes:
+  postgres_data:
+  onec_data:
+
+networks:
+  onec-network:
+    driver: bridge

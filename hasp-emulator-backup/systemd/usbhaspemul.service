@@ -1,0 +1,12 @@
+[Unit]
+Description=USB HASP Emulator
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/bin/sh -c 'find /etc/usbhaspkey -name "*.json" | xargs /usr/local/sbin/usbhasp'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

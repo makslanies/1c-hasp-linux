@@ -1,0 +1,4 @@
+logs/
+*.log
+distrib/*.zip
+distrib/*.tar.bz2
