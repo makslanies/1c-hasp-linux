@@ -5,7 +5,7 @@
 ## Содержимое
 
 ```
-hasp-emulator-backup/
+hasp-emulator/
 ├── modules/           # Модули ядра vhci_hcd
 ├── keys/              # JSON дампы ключей
 ├── scripts/           # Исполняемый файл usbhasp
@@ -23,7 +23,7 @@ hasp-emulator-backup/
 ## Быстрая установка
 
 ```bash
-cd hasp-emulator-backup
+cd hasp-emulator
 sudo bash docs/install.sh
 ```
 

@@ -34,11 +34,11 @@ docker exec -it onec-server /opt/1cv8/x86_64/8.3.27.1989/rac cluster list onec-s
 ### 2. Установка HASP эмулятора
 
 ```bash
-cd hasp-emulator-backup
+cd hasp-emulator
 sudo bash docs/install.sh
 ```
 
-Подробная документация: [hasp-emulator-backup/README.md](hasp-emulator-backup/README.md)
+Подробная документация: [hasp-emulator/README.md](hasp-emulator/README.md)
 
 ## Структура проекта
 
@@ -50,14 +50,13 @@ sudo bash docs/install.sh
 ├── install-1c.sh                   # Скрипт установки 1С
 ├── distrib/                        # Дистрибутивы 1С
 ├── logs/                           # Логи Apache
-├── hasp-emulator-backup/           # USB HASP эмулятор
-│   ├── modules/                    # Модули ядра
-│   ├── keys/                       # Ключи лицензий
-│   ├── scripts/                    # Исполняемые файлы
-│   ├── systemd/                    # Systemd службы
-│   ├── docs/                       # Документация
-│   └── README.md                   # Инструкция по установке
-└── hasp-emulator-backup-*.tar.gz   # Архив для развертывания
+└── hasp-emulator/                  # USB HASP эмулятор
+    ├── modules/                    # Модули ядра
+    ├── keys/                       # Ключи лицензий
+    ├── scripts/                    # Исполняемые файлы
+    ├── systemd/                    # Systemd службы
+    ├── docs/                       # Документация
+    └── README.md                   # Инструкция по установке
 ```
 
 ## Порты
@@ -135,7 +134,7 @@ sudo journalctl -u usbhaspemul -f
 
 HASP-эмулятор и Sentinel LDK можно развернуть как на том же хосте с 1С-контейнерами, так и **на отдельном удалённом компьютере** в сети, связав его с сервером 1С по TCP/IP (порт `1947`).
 
-1. На хосте с HASP (локальном или удалённом) установите эмулятор (`sudo bash hasp-emulator-backup/docs/install.sh`) и убедитесь, что Sentinel LDK (`hasplmd`, `aksusbd`) слушает порт `1947` и порт открыт в фаерволе (`1947/tcp`, `1947/udp`).
+1. На хосте с HASP (локальном или удалённом) установите эмулятор (`sudo bash hasp-emulator/docs/install.sh`) и убедитесь, что Sentinel LDK (`hasplmd`, `aksusbd`) слушает порт `1947` и порт открыт в фаерволе (`1947/tcp`, `1947/udp`).
 2. В `docker-compose.yml` укажите IP-адрес хоста с HASP (для локального хоста — IP шлюза Docker-сети, например `172.18.0.1`; для удалённого компьютера — его IP-адрес в сети):
 
 ```yaml
@@ -189,7 +188,7 @@ docker-compose restart onec-server
 ### 2. Установка HASP эмулятора
 
 ```bash
-cd hasp-emulator-backup
+cd hasp-emulator
 sudo bash docs/install.sh
 ```
 
@@ -214,7 +213,7 @@ docker exec onec-server bash -c "timeout 2 bash -c 'cat < /dev/null > /dev/tcp/1
 
 ## Добавление лицензий
 
-1. Создать JSON файл с ключом (формат в `hasp-emulator-backup/docs/JSON_FORMAT.md`)
+1. Создать JSON файл с ключом (формат в `hasp-emulator/docs/JSON_FORMAT.md`)
 2. Скопировать в `/etc/usbhaspkey/`
 3. Перезапустить службу: `sudo systemctl restart usbhaspemul`
 
@@ -315,9 +314,9 @@ docker logs postgres
 
 ## Документация
 
-- [HASP Эмулятор](hasp-emulator-backup/README.md) - установка и настройка
-- [Формат ключей](hasp-emulator-backup/docs/JSON_FORMAT.md) - создание JSON дампов
-- [Список файлов](hasp-emulator-backup/FILES.md) - описание компонентов
+- [HASP Эмулятор](hasp-emulator/README.md) - установка и настройка
+- [Формат ключей](hasp-emulator/docs/JSON_FORMAT.md) - создание JSON дампов
+- [Список файлов](hasp-emulator/FILES.md) - описание компонентов
 
 ---
 
