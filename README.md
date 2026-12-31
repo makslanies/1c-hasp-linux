@@ -11,6 +11,13 @@
 
 ## Быстрый старт
 
+### 0. Подготовка дистрибутивов
+
+Перед сборкой Docker-образов необходимо загрузить дистрибутивы из официальных ресурсов или репозиториев:
+
+- `distrib/1s_install/server64_with_all_clients_8_3_27_1989.zip`
+- `distrib/postgres/postgresql_18.1_2_ubuntu_20.04_x86_64_install.tar.bz2`
+
 ### 1. Запуск 1С сервера
 
 ```bash
@@ -124,30 +131,33 @@ sudo journalctl -u usbhaspemul -f
 
 ## Интеграция HASP с 1С контейнером
 
-### Сетевой доступ (рекомендуется)
+### Сетевой доступ (локально или на удалённом компьютере)
 
-1С контейнер настроен на использование HASP ключей через сеть:
+HASP-эмулятор и Sentinel LDK можно развернуть как на том же хосте с 1С-контейнерами, так и **на отдельном удалённом компьютере** в сети, связав его с сервером 1С по TCP/IP (порт `1947`).
+
+1. На хосте с HASP (локальном или удалённом) установите эмулятор (`sudo bash hasp-emulator-backup/docs/install.sh`) и убедитесь, что Sentinel LDK (`hasplmd`, `aksusbd`) слушает порт `1947` и порт открыт в фаерволе (`1947/tcp`, `1947/udp`).
+2. В `docker-compose.yml` укажите IP-адрес хоста с HASP (для локального хоста — IP шлюза Docker-сети, например `172.18.0.1`; для удалённого компьютера — его IP-адрес в сети):
 
 ```yaml
 # docker-compose.yml
 environment:
-  HASP_REALTIME_SERVER: 172.18.0.1  # IP хоста в Docker сети
+  HASP_REALTIME_SERVER: 172.18.0.1  # или IP удалённого компьютера с HASP
 ```
 
 **Проверка доступности:**
 
 ```bash
-# Проверить Sentinel LDK на хосте
+# Проверить Sentinel LDK на хосте с HASP
 sudo systemctl status hasplmd aksusbd
 sudo ss -tulpn | grep 1947
 
-# Проверить из контейнера
+# Проверить доступность из контейнера 1С (укажите IP хоста с HASP)
 docker exec onec-server bash -c "timeout 2 bash -c 'cat < /dev/null > /dev/tcp/172.18.0.1/1947' && echo 'OK'"
 ```
 
 **Конфигурация nethasp.ini:**
 
-Файл `/opt/1cv8/conf/nethasp.ini` в контейнере:
+Файл `/opt/1cv8/conf/nethasp.ini` в контейнере (укажите тот же IP):
 
 ```ini
 [NH_COMMON]

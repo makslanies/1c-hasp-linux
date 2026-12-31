@@ -22,7 +22,7 @@ RUN apt-get update && apt-get install -y \
 
 # Копирование дистрибутивов
 COPY distrib/1s_install/server64_with_all_clients_8_3_27_1989.zip /tmp/1c.zip
-COPY distrib/posgres/postgresql_18.1_2_ubuntu_20.04_x86_64_install.tar.bz2 /tmp/postgres.tar.bz2
+COPY distrib/postgres/postgresql_18.1_2_ubuntu_20.04_x86_64_install.tar.bz2 /tmp/postgres.tar.bz2
 
 # Распаковка 1С
 RUN cd /tmp && unzip -q 1c.zip && rm 1c.zip

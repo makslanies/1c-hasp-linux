@@ -44,7 +44,8 @@ fi
 
 # Установка зависимостей
 echo "📦 Установка зависимостей..."
-apt install -y build-essential libjansson-dev
+apt-get update -qq
+apt-get install -y build-essential libjansson-dev git
 
 # Установка модулей
 echo "📦 Установка модулей ядра..."
@@ -52,10 +53,22 @@ mkdir -p /lib/modules/$(uname -r)/extra
 cp "$SCRIPT_DIR/modules"/*.ko /lib/modules/$(uname -r)/extra/
 depmod -a
 
-# Загрузка модулей
+# Загрузка модулей (при несовпадении версии ядра пересобираем из исходников)
 echo "🔧 Загрузка модулей..."
-modprobe usb_vhci_hcd
-modprobe usb_vhci_iocifc
+if ! modprobe usb_vhci_hcd 2>/dev/null || ! modprobe usb_vhci_iocifc 2>/dev/null; then
+    echo "⚠️  Предкомпилированные модули не подошли к ядру $(uname -r), собираем из исходников..."
+    apt-get install -y "linux-headers-$(uname -r)" gcc-12
+    BUILD_DIR=$(mktemp -d)
+    git clone --depth 1 https://github.com/linuxbuh/vhci_hcd "$BUILD_DIR/vhci_hcd"
+    sed -i '/\.owner[[:space:]]*=[[:space:]]*THIS_MODULE/d' "$BUILD_DIR/vhci_hcd/usb-vhci-hcd.c" "$BUILD_DIR/vhci_hcd/usb-vhci-iocifc.c"
+    sed -i 's/__put_user(/put_user(/g' "$BUILD_DIR/vhci_hcd/usb-vhci-iocifc.c"
+    make -C "$BUILD_DIR/vhci_hcd"
+    cp "$BUILD_DIR/vhci_hcd/usb-vhci-hcd.ko" "$BUILD_DIR/vhci_hcd/usb-vhci-iocifc.ko" "/lib/modules/$(uname -r)/extra/"
+    rm -rf "$BUILD_DIR"
+    depmod -a
+    modprobe usb_vhci_hcd
+    modprobe usb_vhci_iocifc
+fi
 
 # Проверка модулей
 if ! lsmod | grep -q usb_vhci_hcd; then
@@ -66,6 +79,27 @@ fi
 # Автозагрузка модулей
 echo "usb_vhci_hcd" > /etc/modules-load.d/usb_vhci.conf
 echo "usb_vhci_iocifc" >> /etc/modules-load.d/usb_vhci.conf
+
+# Установка libusb_vhci.so.0 при необходимости
+if ! ldconfig -p | grep -q libusb_vhci.so.0; then
+    echo "📦 Установка библиотеки libusb_vhci..."
+    apt-get install -y autoconf automake libtool
+    cp -p "$SCRIPT_DIR/modules/usb-vhci.h" /usr/include/linux/usb-vhci.h
+    LIB_BUILD_DIR=$(mktemp -d)
+    git clone --depth 1 https://github.com/linuxbuh/libusb_vhci "$LIB_BUILD_DIR/libusb_vhci"
+    (
+        cd "$LIB_BUILD_DIR/libusb_vhci"
+        if [ ! -f ./configure ]; then
+            autoreconf -fi
+        fi
+        ./configure --prefix=/usr/local CXXFLAGS="-std=gnu++14"
+        make -j"$(nproc)"
+        make install
+    )
+    rm -rf "$LIB_BUILD_DIR"
+    echo "/usr/local/lib" > /etc/ld.so.conf.d/usb_vhci.conf
+    ldconfig
+fi
 
 # Установка эмулятора
 echo "📦 Установка эмулятора..."
