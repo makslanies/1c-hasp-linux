@@ -56,15 +56,28 @@ depmod -a
 # Загрузка модулей (при несовпадении версии ядра пересобираем из исходников)
 echo "🔧 Загрузка модулей..."
 if ! modprobe usb_vhci_hcd 2>/dev/null || ! modprobe usb_vhci_iocifc 2>/dev/null; then
-    echo "⚠️  Предкомпилированные модули не подошли к ядру $(uname -r), собираем из исходников..."
-    apt-get install -y "linux-headers-$(uname -r)" gcc-12
-    BUILD_DIR=$(mktemp -d)
-    git clone --depth 1 https://github.com/linuxbuh/vhci_hcd "$BUILD_DIR/vhci_hcd"
-    sed -i '/\.owner[[:space:]]*=[[:space:]]*THIS_MODULE/d' "$BUILD_DIR/vhci_hcd/usb-vhci-hcd.c" "$BUILD_DIR/vhci_hcd/usb-vhci-iocifc.c"
-    sed -i 's/__put_user(/put_user(/g' "$BUILD_DIR/vhci_hcd/usb-vhci-iocifc.c"
-    make -C "$BUILD_DIR/vhci_hcd"
-    cp "$BUILD_DIR/vhci_hcd/usb-vhci-hcd.ko" "$BUILD_DIR/vhci_hcd/usb-vhci-iocifc.ko" "/lib/modules/$(uname -r)/extra/"
-    rm -rf "$BUILD_DIR"
+    echo "⚠️  Предкомпилированные модули не подошли к ядру $(uname -r), собираем через DKMS..."
+    apt-get install -y dkms "linux-headers-$(uname -r)" gcc-12
+    DKMS_SRC="/usr/src/vhci_hcd-1.15"
+    dkms remove -m vhci_hcd -v 1.15 --all >/dev/null 2>&1 || true
+    rm -rf "$DKMS_SRC"
+    git clone --depth 1 https://github.com/linuxbuh/vhci_hcd "$DKMS_SRC"
+    sed -i '/\.owner[[:space:]]*=[[:space:]]*THIS_MODULE/d' "$DKMS_SRC/usb-vhci-hcd.c" "$DKMS_SRC/usb-vhci-iocifc.c"
+    sed -i 's/__put_user(/put_user(/g' "$DKMS_SRC/usb-vhci-iocifc.c"
+    cat > "$DKMS_SRC/dkms.conf" <<'EOF'
+PACKAGE_NAME="vhci_hcd"
+PACKAGE_VERSION="1.15"
+BUILT_MODULE_NAME[0]="usb-vhci-hcd"
+DEST_MODULE_LOCATION[0]="/extra"
+BUILT_MODULE_NAME[1]="usb-vhci-iocifc"
+DEST_MODULE_LOCATION[1]="/extra"
+MAKE[0]="make KVERSION=${kernelver}"
+CLEAN="make clean"
+AUTOINSTALL="yes"
+EOF
+    dkms add -m vhci_hcd -v 1.15
+    dkms build -m vhci_hcd -v 1.15
+    dkms install -m vhci_hcd -v 1.15 --force
     depmod -a
     modprobe usb_vhci_hcd
     modprobe usb_vhci_iocifc

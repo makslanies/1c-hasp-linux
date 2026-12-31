@@ -32,7 +32,7 @@ ENV LD_LIBRARY_PATH="/opt/pgpro/lib:$LD_LIBRARY_PATH"
 USER postgres
 
 RUN /opt/pgpro/bin/initdb -D /var/lib/pgpro/data -E UTF8 --locale=ru_RU.UTF-8 && \
-    echo "host all all 0.0.0.0/0 md5" >> /var/lib/pgpro/data/pg_hba.conf && \
+    echo "host all all 0.0.0.0/0 scram-sha-256" >> /var/lib/pgpro/data/pg_hba.conf && \
     echo "listen_addresses = '*'" >> /var/lib/pgpro/data/postgresql.conf
 
 EXPOSE 5432

@@ -1,3 +1,6 @@
+# Окружение и секреты
+.env
+
 # Дистрибутивы 1С и PostgreSQL (большие файлы)
 distrib/1s_install/
 distrib/postgres/

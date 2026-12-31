@@ -4,7 +4,7 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=/bin/sh -c 'find /etc/usbhaspkey -name "*.json" | xargs /usr/local/sbin/usbhasp'
+ExecStart=/bin/sh -c 'find /etc/usbhaspkey -maxdepth 1 -name "*.json" -print0 | xargs -0 -r /usr/local/sbin/usbhasp'
 Restart=always
 RestartSec=5
 

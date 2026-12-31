@@ -21,6 +21,9 @@
 ### 1. Запуск 1С сервера
 
 ```bash
+# Подготовить файл окружения (задайте свой пароль POSTGRES_PASSWORD)
+cp .env.example .env
+
 # Запустить контейнеры
 docker-compose up -d
 
@@ -86,9 +89,9 @@ service apache2 status
 # 1С сервер
 ps aux | grep ragent
 
-# Логи
-tail -f /logs/apache_access.log
-tail -f /logs/wsap_debug.log
+# Логи Apache и 1С
+tail -f /var/log/apache2/access.log
+tail -f /var/log/1c/rphost.log
 ```
 
 ### Создание информационной базы
